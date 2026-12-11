@@ -1,0 +1,28 @@
+name: Build Hospital System EXE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - hospital-system.zip
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unzip source
+        run: Expand-Archive -Path hospital-system.zip -DestinationPath . -Force
+      - name: Install dependencies
+        run: pip install flask pyinstaller
+      - name: Build EXE
+        working-directory: hospital-system
+        run: pyinstaller --onefile --name HospitalSystem --add-data "templates;templates" --add-data "static;static" run_exe.py
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: HospitalSystem
+          path: hospital-system/dist/HospitalSystem.exe
